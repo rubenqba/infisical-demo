@@ -6,12 +6,12 @@ A NestJS demo application that integrates with [Infisical](https://infisical.com
 
 At startup, the application authenticates against Infisical using [Universal Auth](https://infisical.com/docs/documentation/platform/identities/universal-auth) (machine identity). Once authenticated, it exposes the following endpoints:
 
-| Method | Path       | Description                                                               |
-| ------ | ---------- | ------------------------------------------------------------------------- |
-| `GET`  | `/`        | Lists all secrets in the configured project/environment tagged with `api` |
-| `GET`  | `/:id`     | Retrieves the value of a single secret by name                            |
-| `POST` | `/encrypt` | Encrypts a JSON payload using the configured KMS key                      |
-| `POST` | `/decrypt` | Decrypts a ciphertext string using the configured KMS key                 |
+| Method | Path       | Description                                                                                          |
+| ------ | ---------- | ---------------------------------------------------------------------------------------------------- |
+| `GET`  | `/`        | Lists all secrets in the configured project/environment. Accepts an optional `?tags=tag1,tag2` query parameter to filter secrets by one or more comma-separated tags. |
+| `GET`  | `/:id`     | Retrieves the value of a single secret by name                                                       |
+| `POST` | `/encrypt` | Encrypts a JSON payload using the configured KMS key                                                 |
+| `POST` | `/decrypt` | Decrypts a ciphertext string using the configured KMS key                                            |
 
 Environment variables are validated at startup with [Zod](https://zod.dev) — the application will refuse to start if any required variable is missing or invalid.
 
@@ -88,6 +88,13 @@ pnpm test:cov
 ```
 
 Tests are located in the `test/` directory. Unit tests use the `*.spec.ts` suffix and e2e tests use `*.e2e-spec.ts`. The test runner is [Vitest](https://vitest.dev).
+
+Unit tests for `AppController` mock `ConfigurationService` using Vitest's `vi.fn()` and cover all four controller methods:
+
+- `getSecrets` — verifies both the no-tags and the comma-separated `?tags` filter scenarios
+- `getSecret` — verifies happy-path retrieval and the not-found (`null`) case
+- `encryptValue` — verifies the encrypted payload is returned from the service
+- `decryptValue` — verifies the ciphertext is passed through and the decrypted result returned
 
 ## Code quality
 
