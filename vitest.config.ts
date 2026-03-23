@@ -12,6 +12,7 @@ export default defineConfig({
       '@': new URL('./src', import.meta.url).pathname,
     },
   },
+  oxc: false,
   test: {
     globals: true,
     environment: 'node',
